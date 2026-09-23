@@ -199,7 +199,16 @@ export default function ChordToSound() {
     }
     toastTimeoutRef.current = window.setTimeout(() => {
       setToast(null)
-      resetQuizSession()
+      if (chords.length > 0) {
+        const nextIndex = selectedChordIdx === null
+          ? 0
+          : (selectedChordIdx + 1) % chords.length
+        setSelectedChordIdx(nextIndex)
+        startQuizForChord(chords[nextIndex], root)
+      } else {
+        resetQuizSession()
+      }
+      toastTimeoutRef.current = null
     }, 1500)
   }
 
@@ -518,6 +527,13 @@ export default function ChordToSound() {
               syncSelectedChordToQuizTarget()
             } else {
               resetQuizSession(false)
+              if (selectedChordIdx !== null && chords[selectedChordIdx]) {
+                const sourceNotes = chords[selectedChordIdx].seventh ?? chords[selectedChordIdx].triad
+                const shift = rootIndexFromLabel(root) - NOTE_INDEX['E']
+                setShownNotes(sourceNotes.map((note) => transposeNote(note, shift)))
+              } else {
+                setShownNotes([])
+              }
             }
           }}
           style={{
@@ -607,8 +623,8 @@ export default function ChordToSound() {
         <div
           style={{
             position: 'fixed',
-            top: 16,
-            right: 16,
+            top: '70%',
+            right: '45%',
             background: '#22c55e',
             color: '#fff',
             padding: '10px 16px',
