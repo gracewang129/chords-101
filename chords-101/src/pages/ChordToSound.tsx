@@ -475,7 +475,7 @@ export default function ChordToSound() {
       <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span style={{ fontWeight: 600, minWidth: 56 }}>根音:</span>
-          {( ['A','A#','B','B#','C','C#','D','D#','E','E#','F','F3','G','G#'] ).map((opt) => {
+          {( ['A','A#','B','B#','C','C#','D','D#','E','E#','F','F#','G','G#'] ).map((opt) => {
             const isSelected = opt === root
             return (
               <button
