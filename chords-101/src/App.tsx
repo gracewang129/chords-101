@@ -2,6 +2,7 @@
 import './App.css'
 import { BrowserRouter, NavLink, Routes, Route } from 'react-router-dom'
 import ChordToSound from './pages/ChordToSound'
+import SightRead from './pages/SightRead'
 
 function Home() {
   return (
@@ -11,14 +12,7 @@ function Home() {
   )
 }
 
-function SightRead() {
-  return (
-    <section className="empty-page">
-      <h1>Sight Read</h1>
-      <p>Reading practice is coming soon.</p>
-    </section>
-  )
-}
+
 
 function App() {
   return (

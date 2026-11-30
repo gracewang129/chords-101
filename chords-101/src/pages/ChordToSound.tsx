@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as Tone from 'tone'
 import { appendQuizNote, isChordGuessComplete, resetQuizHistory } from '../utils/quizLogic'
+import Keyboard from '../Components/Keyboard'
 
 const SEMITONES = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']
 
@@ -28,17 +29,6 @@ function noteToMidiGeneric(note: string) {
   return (octave + 1) * 12 + index
 }
 
-function toSharpName(noteWithOctave: string) {
-  // return the note name (no octave) in sharps where applicable
-  const m = noteWithOctave.match(/^([A-G](?:#|b)?)(-?\d+)?$/)
-  if (!m) return noteWithOctave
-  const name = m[1]
-  // map flats to preferred sharp names
-  const flatToSharp: Record<string, string> = { Db: 'C#', Eb: 'D#', Gb: 'F#', Ab: 'G#', Bb: 'A#' }
-  if (flatToSharp[name]) return flatToSharp[name]
-  return name
-}
-
 export default function ChordToSound() {
   const [active, setActive] = useState<Record<string, boolean>>({})
   const samplerRef = useRef<any>(null)
@@ -64,13 +54,6 @@ export default function ChordToSound() {
       notes.push(`${s}${oct}`)
     }
   }
-
-  const whiteNotes = notes.filter((n) => !n.match(/[b#]/))
-  const blackNotes = notes
-    .map((n, i) => ({ note: n, index: i }))
-    .filter((x) => x.note.match(/[b#]/))
-
-  const keyWidth = 40
 
   useEffect(() => {
     // create a sampler mapping for all displayed notes (C4..B5) so samples are preferred
@@ -261,21 +244,6 @@ export default function ChordToSound() {
       showToast('Correct!')
     }
   }
-
-  // handlers for pointer interactions
-  function handlePointerDown(note: string) {
-    return () => {
-      startNote(note)
-    }
-  }
-
-  function handlePointerUp(note: string) {
-    return () => {
-      stopNote(note)
-    }
-  }
-
-  const pianoWidth = whiteNotes.length * keyWidth
 
   // chord definitions (E-root templates). Each item contains a type label and notes defined for root=E.
   const chords = [
@@ -637,63 +605,15 @@ export default function ChordToSound() {
           {toast}
         </div>
       ) : null}
-      <div className="piano" style={{ width: pianoWidth }}>
-        <div className="white-keys">
-          {whiteNotes.map((k) => {
-            const label = toSharpName(k.replace(/\d+$/, ''))
-            const showLabel = !quizMode && shownNotes.some((s) => noteToMidiGeneric(s) === noteToMidiGeneric(k))
-            return (
-              <div
-                key={k}
-                role="button"
-                tabIndex={0}
-                className={`white-key ${active[k] ? 'active' : ''}`}
-                onPointerDown={handlePointerDown(k)}
-                onPointerUp={handlePointerUp(k)}
-                onPointerCancel={handlePointerUp(k)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    startNote(k)
-                  }
-                }}
-              >
-                {showLabel ? <span className="key-label">{label}</span> : null}
-              </div>
-            )
-          })}
-        </div>
-
-          {blackNotes.map((b) => {
-          // find position: number of white keys before this black key
-          const note = b.note
-          // find index in full notes array
-          const fullIndex = notes.findIndex((n) => n === note)
-          // count white keys before fullIndex
-          const whitesBefore = notes.slice(0, fullIndex).filter((n) => !n.match(/[b#]/)).length
-          const left = whitesBefore * keyWidth - keyWidth / 2 + keyWidth
-          const label = toSharpName(note.replace(/\d+$/, ''))
-          const showLabel = !quizMode && shownNotes.some((s) => noteToMidiGeneric(s) === noteToMidiGeneric(note))
-          return (
-            <div
-              key={note}
-              role="button"
-              tabIndex={0}
-              className={`black-key ${active[note] ? 'active' : ''}`}
-              style={{ left: `${left}px` }}
-              onPointerDown={handlePointerDown(note)}
-              onPointerUp={handlePointerUp(note)}
-              onPointerCancel={handlePointerUp(note)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  startNote(note)
-                }
-              }}
-            >
-              {showLabel ? <span className="key-label black-label">{label}</span> : null}
-            </div>
-          )
-        })}
-      </div>
+      <Keyboard
+        notes={notes}
+        active={active}
+        shownNotes={shownNotes}
+        quizMode={quizMode}
+        noteToMidi={noteToMidiGeneric}
+        onNoteStart={startNote}
+        onNoteStop={stopNote}
+      />
     </div>
   )
 }

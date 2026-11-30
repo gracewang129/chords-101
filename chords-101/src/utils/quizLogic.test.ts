@@ -1,7 +1,37 @@
 import { describe, expect, it } from 'vitest'
-import { appendQuizNote, isChordGuessComplete, resetQuizHistory } from './quizLogic'
+import {
+  appendQuizNote,
+  getMajorScaleNotes,
+  getNoteMidi,
+  isChordGuessComplete,
+  isNoteGuessCorrect,
+  resetQuizHistory,
+} from './quizLogic'
 
 describe('quizLogic', () => {
+  it('returns the correctly spelled diatonic notes for each major key signature', () => {
+    expect(getMajorScaleNotes('E')).toEqual(['E', 'F#', 'G#', 'A', 'B', 'C#', 'D#'])
+    expect(getMajorScaleNotes('C#')).toEqual(['C#', 'D#', 'E#', 'F#', 'G#', 'A#', 'B#'])
+    expect(getMajorScaleNotes('Cb')).toEqual(['Cb', 'Db', 'Eb', 'Fb', 'Gb', 'Ab', 'Bb'])
+    expect(getMajorScaleNotes('unknown')).toEqual([])
+  })
+
+  it('converts enharmonic spellings with octave-crossing accidentals to the right pitch', () => {
+    expect(getNoteMidi('e#/4')).toBe(getNoteMidi('F4'))
+    expect(getNoteMidi('b#/4')).toBe(getNoteMidi('C5'))
+    expect(getNoteMidi('cb/5')).toBe(getNoteMidi('B4'))
+    expect(isNoteGuessCorrect('e#/4', 'F4')).toBe(true)
+    expect(isNoteGuessCorrect('b#/4', 'C5')).toBe(true)
+    expect(isNoteGuessCorrect('cb/5', 'B4')).toBe(true)
+  })
+
+  it('matches a played piano note to a staff note, including enharmonic names', () => {
+    expect(isNoteGuessCorrect('g/4', 'G4')).toBe(true)
+    expect(isNoteGuessCorrect('bb/4', 'A#4')).toBe(true)
+    expect(isNoteGuessCorrect('g/4', 'G5')).toBe(false)
+    expect(isNoteGuessCorrect('invalid', 'G4')).toBe(false)
+  })
+
   it('marks the answer as complete when the most recent chord notes match the chord exactly', () => {
     const targetNotes = ['E4', 'G#4', 'B4', 'D5']
     const recentNotes = ['E4', 'B4', 'D5', 'G#4']
